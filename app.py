@@ -1,6 +1,5 @@
 import streamlit as st
 import json
-from datetime import datetime
 
 st.set_page_config(
     page_title="Plataforma Educativa IA",
@@ -28,7 +27,7 @@ if 'current_app' not in st.session_state:
 if 'last_opened' not in st.session_state:
     st.session_state.last_opened = None
 
-# ---------- Leer query params ----------
+# ---------- Query params ----------
 qp = st.query_params
 r1 = int(qp.get('r1', 0))
 r2 = int(qp.get('r2', 0))
@@ -66,52 +65,65 @@ st.markdown("""
 
 st.markdown('<h1 class="main-title">PLATAFORMA EDUCATIVA IA</h1>', unsafe_allow_html=True)
 
-# ---------- Datos de las dos pistas del carrusel ----------
+# ---------- Datos ----------
 ROW1 = [["01", "Math Quest"], ["02", "Puzzle Numerico"], ["03", "Tutor IA"], ["04", "Quiz Challenge"], ["05", "Visualizador 3D"]]
 ROW2 = [["06", "Code Playground"], ["07", "Physics Lab"], ["08", "Geo Explorer"], ["09", "Bio Simulator"], ["10", "Astro Quest"]]
 
-# ---------- Componente HTML del doble carrusel 3D ----------
+# ---------- Carrusel 3D (JS robusto) ----------
 carrusel_html = """
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <style>
-    html, body { background: transparent; margin: 0; padding: 0; font-family: 'Rajdhani', sans-serif; overflow: hidden; }
-    .section-label { color: #00ffff; font-family: 'Orbitron', sans-serif; letter-spacing: 3px;
-        font-size: 1rem; margin: 6px 0 2px; text-shadow: 0 0 10px #00ffff; }
-    .track-wrap { position: relative; width: 100%; }
-    .track { position: relative; width: 100%; height: 250px; perspective: 1400px; perspective-origin: 50% 50%; }
-    .c-card { position: absolute; top: 50%; left: 50%; width: 150px; height: 210px; margin: -105px 0 0 -75px;
-        background: linear-gradient(135deg, rgba(0,255,255,0.12), rgba(0,100,255,0.12));
-        border: 2px solid rgba(0,255,255,0.35); border-radius: 15px; backdrop-filter: blur(8px);
-        box-shadow: 0 0 25px rgba(0,255,255,0.25), inset 0 0 25px rgba(0,255,255,0.08);
+    html, body { background: transparent; margin: 0; padding: 0;
+        font-family: 'Rajdhani', Arial, sans-serif; overflow: hidden; }
+    .section-label { color: #00ffff; font-family: 'Orbitron', Arial, sans-serif; letter-spacing: 3px;
+        font-size: 0.95rem; margin: 6px 0 2px; text-shadow: 0 0 10px #00ffff; }
+    .track { position: relative; width: 100%; height: 240px;
+        perspective: 1400px; perspective-origin: 50% 50%; }
+    .c-card { position: absolute; top: 50%; left: 50%; width: 150px; height: 200px;
+        margin: -100px 0 0 -75px;
+        background: linear-gradient(135deg, rgba(0,255,255,0.14), rgba(0,100,255,0.14));
+        border: 2px solid rgba(0,255,255,0.4); border-radius: 15px;
+        box-shadow: 0 0 25px rgba(0,255,255,0.3), inset 0 0 25px rgba(0,255,255,0.08);
         display: flex; flex-direction: column; justify-content: center; align-items: center;
         transition: transform 0.6s cubic-bezier(0.34,1.56,0.64,1), opacity 0.6s ease, box-shadow 0.6s ease;
-        transform-style: preserve-3d; cursor: pointer; }
-    .c-card::before { content:''; position:absolute; inset:8px; border:1px solid rgba(0,255,255,0.2); border-radius:10px; pointer-events:none; }
-    .c-num { font-family:'Orbitron',sans-serif; font-size:2.6rem; font-weight:900; color:#00ffff; text-shadow:0 0 18px #00ffff; }
-    .c-name { color:#fff; font-size:0.95rem; letter-spacing:1px; margin-top:8px; text-align:center; padding:0 6px; }
-    .c-card.center { border-color:#00ffff; box-shadow:0 0 55px rgba(0,255,255,0.7), inset 0 0 40px rgba(0,255,255,0.2); }
-    .c-card.center .c-open { opacity:1; transform:translateY(0); }
-    .c-open { opacity:0; transform:translateY(12px); transition:all 0.4s ease; margin-top:14px;
-        background:linear-gradient(135deg,#00ffff,#0080ff); color:#06121f; border:none; border-radius:8px;
-        padding:8px 18px; font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:2px; cursor:pointer;
-        box-shadow:0 0 20px rgba(0,255,255,0.8); font-size:0.85rem; }
+        transform-style: preserve-3d; cursor: pointer; opacity: 1; }
+    .c-card::before { content:''; position:absolute; inset:8px;
+        border:1px solid rgba(0,255,255,0.25); border-radius:10px; pointer-events:none; }
+    .c-num { font-family:'Orbitron', Arial, sans-serif; font-size:2.4rem; font-weight:900;
+        color:#00ffff; text-shadow:0 0 18px #00ffff; }
+    .c-name { color:#fff; font-size:0.9rem; letter-spacing:1px; margin-top:6px;
+        text-align:center; padding:0 6px; }
+    .c-card.center { border-color:#00ffff;
+        box-shadow:0 0 55px rgba(0,255,255,0.75), inset 0 0 40px rgba(0,255,255,0.2); }
+    .c-open { margin-top:12px; background:linear-gradient(135deg,#00ffff,#0080ff);
+        color:#06121f; border:none; border-radius:8px; padding:7px 16px;
+        font-family:'Orbitron', Arial, sans-serif; font-weight:700; letter-spacing:2px;
+        cursor:pointer; box-shadow:0 0 20px rgba(0,255,255,0.8); font-size:0.8rem;
+        opacity:0; transform:translateY(10px); transition:all 0.4s ease; pointer-events:none; }
+    .c-card.center .c-open { opacity:1; transform:translateY(0); pointer-events:auto; }
     .c-open:hover { box-shadow:0 0 35px rgba(0,255,255,1); transform:scale(1.08); }
-    .nav { display:flex; justify-content:center; align-items:center; gap:18px; margin:4px 0 14px; }
-    .nav-btn { background:rgba(0,255,255,0.08); border:2px solid #00ffff; color:#00ffff; width:42px; height:42px;
-        border-radius:50%; font-size:1.2rem; cursor:pointer; transition:all 0.25s ease; }
+    .nav { display:flex; justify-content:center; align-items:center; gap:18px; margin:2px 0 12px; }
+    .nav-btn { background:rgba(0,255,255,0.08); border:2px solid #00ffff; color:#00ffff;
+        width:40px; height:40px; border-radius:50%; font-size:1.1rem; cursor:pointer;
+        transition:all 0.25s ease; }
     .nav-btn:hover { background:rgba(0,255,255,0.3); box-shadow:0 0 20px rgba(0,255,255,0.6); transform:scale(1.1); }
     .dots { display:flex; gap:8px; }
     .dot { width:9px; height:9px; border-radius:50%; background:rgba(0,255,255,0.25); transition:all 0.3s ease; }
     .dot.on { background:#00ffff; box-shadow:0 0 12px #00ffff; transform:scale(1.4); }
-    @media (max-width:600px){ .track{height:210px;} .c-card{width:120px;height:170px;margin:-85px 0 0 -60px;} .c-num{font-size:2rem;} }
+    @media (max-width:600px){
+        .track{height:200px;}
+        .c-card{width:120px;height:160px;margin:-80px 0 0 -60px;}
+        .c-num{font-size:1.9rem;}
+        .c-name{font-size:0.75rem;}
+    }
 </style>
 </head>
 <body>
     <div class="section-label">◈ APLICACIONES 01 — 05</div>
-    <div class="track-wrap"><div class="track" id="track1"></div></div>
+    <div class="track" id="track1"></div>
     <div class="nav">
         <button class="nav-btn" onclick="rotate(1,-1)">◀</button>
         <div class="dots" id="dots1"></div>
@@ -119,7 +131,7 @@ carrusel_html = """
     </div>
 
     <div class="section-label">◈ APLICACIONES 06 — 10</div>
-    <div class="track-wrap"><div class="track" id="track2"></div></div>
+    <div class="track" id="track2"></div>
     <div class="nav">
         <button class="nav-btn" onclick="rotate(2,-1)">◀</button>
         <div class="dots" id="dots2"></div>
@@ -134,17 +146,21 @@ carrusel_html = """
 
     function build(trackId, data) {
         const track = document.getElementById(trackId);
+        if (!track) return;
         track.innerHTML = '';
         data.forEach((item, i) => {
             const card = document.createElement('div');
             card.className = 'c-card';
-            card.dataset.id = item[0];
-            card.innerHTML = '<div class="c-num">'+item[0]+'</div><div class="c-name">'+item[1]+
-                '</div><button class="c-open" onclick="openApp(event, \''+item[0]+'\')">🚀 ABRIR</button>';
-            card.addEventListener('click', function(e){
-                if (e.target.classList.contains('c-open')) return;
-                const isT1 = trackId === 'track1';
-                if (isT1) idx1 = i; else idx2 = i;
+            card.innerHTML =
+                '<div class="c-num">' + item[0] + '</div>' +
+                '<div class="c-name">' + item[1] + '</div>' +
+                '<button class="c-open">🚀 ABRIR</button>';
+            card.querySelector('.c-open').addEventListener('click', function(e){
+                e.stopPropagation();
+                openApp(item[0]);
+            });
+            card.addEventListener('click', function(){
+                if (trackId === 'track1') idx1 = i; else idx2 = i;
                 layout();
             });
             track.appendChild(card);
@@ -152,25 +168,29 @@ carrusel_html = """
     }
 
     function layout() {
-        document.querySelectorAll('.track').forEach(track => {
-            const isT1 = track.id === 'track1';
-            const active = isT1 ? idx1 : idx2;
+        ['track1','track2'].forEach((tid, t) => {
+            const track = document.getElementById(tid);
+            if (!track) return;
+            const active = (t === 0) ? idx1 : idx2;
             const cards = track.querySelectorAll('.c-card');
             const w = track.offsetWidth || 600;
-            const step = Math.min(w * 0.30, 180);
+            const step = Math.min(w * 0.28, 170);
             cards.forEach((card, i) => {
                 let off = i - active;
                 if (off > N/2) off -= N;
                 if (off < -N/2) off += N;
-                const scale = 1 - Math.abs(off) * 0.16;
+                const scale = Math.max(0.55, 1 - Math.abs(off) * 0.16);
                 const tx = off * step;
                 const ry = off * -22;
-                const op = Math.max(0.15, 1 - Math.abs(off) * 0.32);
+                const tz = Math.abs(off) * -80;
+                const op = Math.max(0.2, 1 - Math.abs(off) * 0.3);
                 const z = 100 - Math.abs(off) * 10;
-                card.style.transform = 'translateX('+tx+'px) translateZ('+(Math.abs(off)*-60)+'px) rotateY('+ry+'deg) scale('+scale+')';
+                card.style.transform =
+                    'translateX(' + tx + 'px) translateZ(' + tz + 'px) rotateY(' + ry + 'deg) scale(' + scale + ')';
                 card.style.opacity = op;
                 card.style.zIndex = z;
-                card.classList.toggle('center', off === 0);
+                if (off === 0) card.classList.add('center');
+                else card.classList.remove('center');
             });
         });
         renderDots('dots1', idx1);
@@ -179,10 +199,11 @@ carrusel_html = """
 
     function renderDots(id, active) {
         const el = document.getElementById(id);
+        if (!el) return;
         el.innerHTML = '';
-        for (let i=0;i<N;i++){
+        for (let i = 0; i < N; i++) {
             const d = document.createElement('div');
-            d.className = 'dot' + (i===active ? ' on' : '');
+            d.className = 'dot' + (i === active ? ' on' : '');
             el.appendChild(d);
         }
     }
@@ -193,15 +214,29 @@ carrusel_html = """
         layout();
     }
 
-    function openApp(e, id) {
-        e.stopPropagation();
-        const base = window.top.location.origin + window.top.location.pathname;
-        window.top.location.href = base + '?app=' + id + '&r1=' + idx1 + '&r2=' + idx2;
+    function openApp(id) {
+        try {
+            const base = window.top.location.origin + window.top.location.pathname;
+            window.top.location.href = base + '?app=' + id + '&r1=' + idx1 + '&r2=' + idx2;
+        } catch (e) {
+            window.location.href = '?app=' + id + '&r1=' + idx1 + '&r2=' + idx2;
+        }
     }
 
-    build('track1', ROW1);
-    build('track2', ROW2);
-    layout();
+    function init() {
+        build('track1', ROW1);
+        build('track2', ROW2);
+        layout();
+        // Refuerza el layout cuando el iframe ya tenga dimensiones reales
+        setTimeout(layout, 150);
+        setTimeout(layout, 500);
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        init();
+    } else {
+        window.addEventListener('DOMContentLoaded', init);
+    }
     window.addEventListener('resize', layout);
 </script>
 </body>
@@ -214,11 +249,11 @@ carrusel_html = (carrusel_html
                  .replace('__R1__', str(r1))
                  .replace('__R2__', str(r2)))
 
-# ---------- Layout: carrusel (izq) + métricas (der) ----------
+# ---------- Layout ----------
 col_carrusel, col_metrics = st.columns([2.1, 1])
 
 with col_carrusel:
-    st.iframe(carrusel_html, height=620)
+    st.components.v1.html(carrusel_html, height=600, scrolling=False)
 
 with col_metrics:
     st.markdown('<div class="metrics-panel">', unsafe_allow_html=True)
