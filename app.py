@@ -28,7 +28,7 @@ if 'current_app' not in st.session_state:
 if 'last_opened' not in st.session_state:
     st.session_state.last_opened = None
 
-# ---------- Leer query params (vienen del carrusel) ----------
+# ---------- Leer query params ----------
 qp = st.query_params
 r1 = int(qp.get('r1', 0))
 r2 = int(qp.get('r2', 0))
@@ -39,7 +39,7 @@ if 'app' in qp:
         st.session_state.metrics[app_id]['visits'] += 1
         st.session_state.last_opened = app_id
 
-# ---------- CSS global (se mantiene igual) ----------
+# ---------- CSS global ----------
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&display=swap');
