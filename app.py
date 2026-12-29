@@ -1,4 +1,5 @@
 import streamlit as st
+import json
 from datetime import datetime
 
 st.set_page_config(
@@ -8,6 +9,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+# ---------- Estado ----------
 if 'metrics' not in st.session_state:
     st.session_state.metrics = {
         '01': {'name': 'Math Quest', 'visits': 0},
@@ -21,27 +23,41 @@ if 'metrics' not in st.session_state:
         '09': {'name': 'Bio Simulator', 'visits': 0},
         '10': {'name': 'Astro Quest', 'visits': 0}
     }
-
 if 'current_app' not in st.session_state:
     st.session_state.current_app = '03'
+if 'last_opened' not in st.session_state:
+    st.session_state.last_opened = None
 
+# ---------- Leer query params (vienen del carrusel) ----------
+qp = st.query_params
+r1 = int(qp.get('r1', 0))
+r2 = int(qp.get('r2', 0))
+if 'app' in qp:
+    app_id = qp['app']
+    if app_id in st.session_state.metrics and app_id != st.session_state.last_opened:
+        st.session_state.current_app = app_id
+        st.session_state.metrics[app_id]['visits'] += 1
+        st.session_state.last_opened = app_id
+
+# ---------- CSS global (se mantiene igual) ----------
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&display=swap');
     .stApp { background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f3460 100%); }
-    .main-title { font-family: 'Orbitron', sans-serif; font-size: 3rem; font-weight: 900; text-align: center; color: #00ffff; text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; letter-spacing: 0.3em; margin: 2rem 0; animation: glow 2s ease-in-out infinite alternate; }
-    @keyframes glow { from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; } to { text-shadow: 0 0 30px #00ffff, 0 0 50px #00ffff, 0 0 70px #00ffff; } }
-    .metrics-panel { background: rgba(0, 255, 255, 0.05); border: 2px solid rgba(0, 255, 255, 0.3); border-radius: 15px; padding: 1.5rem; backdrop-filter: blur(10px); box-shadow: 0 0 30px rgba(0, 255, 255, 0.2); }
-    .metric-title { font-family: 'Orbitron', sans-serif; color: #00ffff; text-align: center; font-size: 1.5rem; letter-spacing: 3px; margin-bottom: 1rem; text-shadow: 0 0 10px #00ffff; }
-    .metric-item { background: rgba(0, 255, 255, 0.05); border-left: 3px solid #00ffff; padding: 1rem; margin-bottom: 0.8rem; border-radius: 8px; transition: all 0.3s ease; }
+    .main-title { font-family: 'Orbitron', sans-serif; font-size: 3rem; font-weight: 900; text-align: center;
+        color: #00ffff; text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; letter-spacing: 0.3em; margin: 1.5rem 0;
+        animation: glow 2s ease-in-out infinite alternate; }
+    @keyframes glow { from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
+        to { text-shadow: 0 0 30px #00ffff, 0 0 50px #00ffff, 0 0 70px #00ffff; } }
+    .metrics-panel { background: rgba(0, 255, 255, 0.05); border: 2px solid rgba(0, 255, 255, 0.3);
+        border-radius: 15px; padding: 1.5rem; backdrop-filter: blur(10px); box-shadow: 0 0 30px rgba(0, 255, 255, 0.2); }
+    .metric-title { font-family: 'Orbitron', sans-serif; color: #00ffff; text-align: center; font-size: 1.5rem;
+        letter-spacing: 3px; margin-bottom: 1rem; text-shadow: 0 0 10px #00ffff; }
+    .metric-item { background: rgba(0, 255, 255, 0.05); border-left: 3px solid #00ffff; padding: 1rem;
+        margin-bottom: 0.8rem; border-radius: 8px; transition: all 0.3s ease; }
     .metric-item:hover { background: rgba(0, 255, 255, 0.1); transform: translateX(5px); }
     .metric-label { color: #00ffff; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-family: 'Rajdhani', sans-serif; }
     .metric-value { color: #fff; font-size: 1.8rem; font-weight: bold; text-shadow: 0 0 10px #00ffff; font-family: 'Orbitron', sans-serif; }
-    .app-card { background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 100, 255, 0.1)); border: 2px solid rgba(0, 255, 255, 0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px); box-shadow: 0 0 20px rgba(0, 255, 255, 0.2); min-height: 140px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .app-card:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 0 40px rgba(0, 255, 255, 0.5); border-color: #00ffff; }
-    .app-card.active { background: linear-gradient(135deg, rgba(0, 255, 255, 0.3), rgba(0, 100, 255, 0.3)); border-color: #00ffff; box-shadow: 0 0 50px rgba(0, 255, 255, 0.7); }
-    .app-number { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900; color: #00ffff; text-shadow: 0 0 20px #00ffff; }
-    .app-name { font-family: 'Rajdhani', sans-serif; color: #fff; font-size: 1rem; margin-top: 0.5rem; letter-spacing: 2px; text-align: center; }
     .progress-bar { width: 100%; height: 8px; background: rgba(0, 255, 255, 0.1); border-radius: 4px; overflow: hidden; margin-top: 0.5rem; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #00ffff, #0080ff); box-shadow: 0 0 10px #00ffff; transition: width 0.5s ease; }
     .footer { text-align: center; color: rgba(0, 255, 255, 0.6); font-family: 'Rajdhani', sans-serif; padding: 2rem; letter-spacing: 2px; }
@@ -50,33 +66,165 @@ st.markdown("""
 
 st.markdown('<h1 class="main-title">PLATAFORMA EDUCATIVA IA</h1>', unsafe_allow_html=True)
 
-col_carrusel, col_metrics = st.columns([2, 1])
+# ---------- Datos de las dos pistas del carrusel ----------
+ROW1 = [["01", "Math Quest"], ["02", "Puzzle Numerico"], ["03", "Tutor IA"], ["04", "Quiz Challenge"], ["05", "Visualizador 3D"]]
+ROW2 = [["06", "Code Playground"], ["07", "Physics Lab"], ["08", "Geo Explorer"], ["09", "Bio Simulator"], ["10", "Astro Quest"]]
+
+# ---------- Componente HTML del doble carrusel 3D ----------
+carrusel_html = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    html, body { background: transparent; margin: 0; padding: 0; font-family: 'Rajdhani', sans-serif; overflow: hidden; }
+    .section-label { color: #00ffff; font-family: 'Orbitron', sans-serif; letter-spacing: 3px;
+        font-size: 1rem; margin: 6px 0 2px; text-shadow: 0 0 10px #00ffff; }
+    .track-wrap { position: relative; width: 100%; }
+    .track { position: relative; width: 100%; height: 250px; perspective: 1400px; perspective-origin: 50% 50%; }
+    .c-card { position: absolute; top: 50%; left: 50%; width: 150px; height: 210px; margin: -105px 0 0 -75px;
+        background: linear-gradient(135deg, rgba(0,255,255,0.12), rgba(0,100,255,0.12));
+        border: 2px solid rgba(0,255,255,0.35); border-radius: 15px; backdrop-filter: blur(8px);
+        box-shadow: 0 0 25px rgba(0,255,255,0.25), inset 0 0 25px rgba(0,255,255,0.08);
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        transition: transform 0.6s cubic-bezier(0.34,1.56,0.64,1), opacity 0.6s ease, box-shadow 0.6s ease;
+        transform-style: preserve-3d; cursor: pointer; }
+    .c-card::before { content:''; position:absolute; inset:8px; border:1px solid rgba(0,255,255,0.2); border-radius:10px; pointer-events:none; }
+    .c-num { font-family:'Orbitron',sans-serif; font-size:2.6rem; font-weight:900; color:#00ffff; text-shadow:0 0 18px #00ffff; }
+    .c-name { color:#fff; font-size:0.95rem; letter-spacing:1px; margin-top:8px; text-align:center; padding:0 6px; }
+    .c-card.center { border-color:#00ffff; box-shadow:0 0 55px rgba(0,255,255,0.7), inset 0 0 40px rgba(0,255,255,0.2); }
+    .c-card.center .c-open { opacity:1; transform:translateY(0); }
+    .c-open { opacity:0; transform:translateY(12px); transition:all 0.4s ease; margin-top:14px;
+        background:linear-gradient(135deg,#00ffff,#0080ff); color:#06121f; border:none; border-radius:8px;
+        padding:8px 18px; font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:2px; cursor:pointer;
+        box-shadow:0 0 20px rgba(0,255,255,0.8); font-size:0.85rem; }
+    .c-open:hover { box-shadow:0 0 35px rgba(0,255,255,1); transform:scale(1.08); }
+    .nav { display:flex; justify-content:center; align-items:center; gap:18px; margin:4px 0 14px; }
+    .nav-btn { background:rgba(0,255,255,0.08); border:2px solid #00ffff; color:#00ffff; width:42px; height:42px;
+        border-radius:50%; font-size:1.2rem; cursor:pointer; transition:all 0.25s ease; }
+    .nav-btn:hover { background:rgba(0,255,255,0.3); box-shadow:0 0 20px rgba(0,255,255,0.6); transform:scale(1.1); }
+    .dots { display:flex; gap:8px; }
+    .dot { width:9px; height:9px; border-radius:50%; background:rgba(0,255,255,0.25); transition:all 0.3s ease; }
+    .dot.on { background:#00ffff; box-shadow:0 0 12px #00ffff; transform:scale(1.4); }
+    @media (max-width:600px){ .track{height:210px;} .c-card{width:120px;height:170px;margin:-85px 0 0 -60px;} .c-num{font-size:2rem;} }
+</style>
+</head>
+<body>
+    <div class="section-label">◈ APLICACIONES 01 — 05</div>
+    <div class="track-wrap"><div class="track" id="track1"></div></div>
+    <div class="nav">
+        <button class="nav-btn" onclick="rotate(1,-1)">◀</button>
+        <div class="dots" id="dots1"></div>
+        <button class="nav-btn" onclick="rotate(1,1)">▶</button>
+    </div>
+
+    <div class="section-label">◈ APLICACIONES 06 — 10</div>
+    <div class="track-wrap"><div class="track" id="track2"></div></div>
+    <div class="nav">
+        <button class="nav-btn" onclick="rotate(2,-1)">◀</button>
+        <div class="dots" id="dots2"></div>
+        <button class="nav-btn" onclick="rotate(2,1)">▶</button>
+    </div>
+
+<script>
+    const ROW1 = __ROW1__;
+    const ROW2 = __ROW2__;
+    let idx1 = __R1__, idx2 = __R2__;
+    const N = 5;
+
+    function build(trackId, data) {
+        const track = document.getElementById(trackId);
+        track.innerHTML = '';
+        data.forEach((item, i) => {
+            const card = document.createElement('div');
+            card.className = 'c-card';
+            card.dataset.id = item[0];
+            card.innerHTML = '<div class="c-num">'+item[0]+'</div><div class="c-name">'+item[1]+
+                '</div><button class="c-open" onclick="openApp(event, \''+item[0]+'\')">🚀 ABRIR</button>';
+            card.addEventListener('click', function(e){
+                if (e.target.classList.contains('c-open')) return;
+                const isT1 = trackId === 'track1';
+                if (isT1) idx1 = i; else idx2 = i;
+                layout();
+            });
+            track.appendChild(card);
+        });
+    }
+
+    function layout() {
+        document.querySelectorAll('.track').forEach(track => {
+            const isT1 = track.id === 'track1';
+            const active = isT1 ? idx1 : idx2;
+            const cards = track.querySelectorAll('.c-card');
+            const w = track.offsetWidth || 600;
+            const step = Math.min(w * 0.30, 180);
+            cards.forEach((card, i) => {
+                let off = i - active;
+                if (off > N/2) off -= N;
+                if (off < -N/2) off += N;
+                const scale = 1 - Math.abs(off) * 0.16;
+                const tx = off * step;
+                const ry = off * -22;
+                const op = Math.max(0.15, 1 - Math.abs(off) * 0.32);
+                const z = 100 - Math.abs(off) * 10;
+                card.style.transform = 'translateX('+tx+'px) translateZ('+(Math.abs(off)*-60)+'px) rotateY('+ry+'deg) scale('+scale+')';
+                card.style.opacity = op;
+                card.style.zIndex = z;
+                card.classList.toggle('center', off === 0);
+            });
+        });
+        renderDots('dots1', idx1);
+        renderDots('dots2', idx2);
+    }
+
+    function renderDots(id, active) {
+        const el = document.getElementById(id);
+        el.innerHTML = '';
+        for (let i=0;i<N;i++){
+            const d = document.createElement('div');
+            d.className = 'dot' + (i===active ? ' on' : '');
+            el.appendChild(d);
+        }
+    }
+
+    function rotate(track, dir) {
+        if (track === 1) idx1 = (idx1 + dir + N) % N;
+        else idx2 = (idx2 + dir + N) % N;
+        layout();
+    }
+
+    function openApp(e, id) {
+        e.stopPropagation();
+        const base = window.top.location.origin + window.top.location.pathname;
+        window.top.location.href = base + '?app=' + id + '&r1=' + idx1 + '&r2=' + idx2;
+    }
+
+    build('track1', ROW1);
+    build('track2', ROW2);
+    layout();
+    window.addEventListener('resize', layout);
+</script>
+</body>
+</html>
+"""
+
+carrusel_html = (carrusel_html
+                 .replace('__ROW1__', json.dumps(ROW1))
+                 .replace('__ROW2__', json.dumps(ROW2))
+                 .replace('__R1__', str(r1))
+                 .replace('__R2__', str(r2)))
+
+# ---------- Layout: carrusel (izq) + métricas (der) ----------
+col_carrusel, col_metrics = st.columns([2.1, 1])
 
 with col_carrusel:
-    st.markdown("### 🎯 Selecciona una Aplicacion")
-    for row in range(2):
-        cols = st.columns(5)
-        for col_idx in range(5):
-            app_num = f"{row * 5 + col_idx + 1:02d}"
-            app_data = st.session_state.metrics[app_num]
-            with cols[col_idx]:
-                is_active = st.session_state.current_app == app_num
-                card_class = "app-card active" if is_active else "app-card"
-                st.markdown(f"""
-                <div class="{card_class}">
-                    <div class="app-number">{app_num}</div>
-                    <div class="app-name">{app_data['name']}</div>
-                </div>
-                """, unsafe_allow_html=True)
-                if st.button(f"Abrir {app_num}", key=f"btn_{app_num}"):
-                    st.session_state.current_app = app_num
-                    st.session_state.metrics[app_num]['visits'] += 1
-                    st.rerun()
+    st.components.v1.html(carrusel_html, height=620)
 
 with col_metrics:
     st.markdown('<div class="metrics-panel">', unsafe_allow_html=True)
-    st.markdown('<h2 class="metric-title">📊 METRICAS</h2>', unsafe_allow_html=True)
-    total_visits = sum(app['visits'] for app in st.session_state.metrics.values())
+    st.markdown('<h2 class="metric-title">📊 MÉTRICAS</h2>', unsafe_allow_html=True)
+
+    total_visits = sum(a['visits'] for a in st.session_state.metrics.values())
     st.markdown(f"""
     <div class="metric-item">
         <div class="metric-label">Total de Accesos</div>
@@ -84,30 +232,29 @@ with col_metrics:
         <div class="progress-bar"><div class="progress-fill" style="width: {min(100, total_visits)}%"></div></div>
     </div>
     """, unsafe_allow_html=True)
-    
+
     if total_visits > 0:
         most_used = max(st.session_state.metrics.items(), key=lambda x: x[1]['visits'])
         st.markdown(f"""
         <div class="metric-item">
-            <div class="metric-label">Mas Usada</div>
+            <div class="metric-label">Más Usada</div>
             <div class="metric-value">{most_used[1]['name']}</div>
         </div>
         """, unsafe_allow_html=True)
-    
-    st.markdown("### 📈 Uso por Aplicacion")
+
+    st.markdown("### 📈 Uso por Aplicación")
     sorted_apps = sorted(st.session_state.metrics.items(), key=lambda x: x[1]['visits'], reverse=True)
     max_visits = max([a['visits'] for a in st.session_state.metrics.values()] or [1])
-    
     for app_num, app_data in sorted_apps:
         visits = app_data['visits']
         bar_width = (visits / max(1, max_visits)) * 100
         st.markdown(f"""
         <div class="metric-item">
             <div class="metric-label">{app_data['name']}</div>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="color: #fff; font-size: 1.3rem; font-weight: bold;">{visits}</span>
-                <div class="progress-bar" style="flex: 1; margin-left: 1rem;">
-                    <div class="progress-fill" style="width: {bar_width}%"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:#fff;font-size:1.3rem;font-weight:bold;">{visits}</span>
+                <div class="progress-bar" style="flex:1;margin-left:1rem;">
+                    <div class="progress-fill" style="width:{bar_width}%"></div>
                 </div>
             </div>
         </div>
@@ -119,7 +266,7 @@ st.markdown(f"### 🎮 {st.session_state.metrics[st.session_state.current_app]['
 
 current_app = st.session_state.current_app
 try:
-    if current_app == '01': from apps.math_quest import render_app; render_app()
+    if current_app == '01':   from apps.math_quest import render_app; render_app()
     elif current_app == '02': from apps.puzzle_numerico import render_app; render_app()
     elif current_app == '03': from apps.tutor_ia import render_app; render_app()
     elif current_app == '04': from apps.quiz_challenge import render_app; render_app()
@@ -130,7 +277,7 @@ try:
     elif current_app == '09': from apps.bio_simulator import render_app; render_app()
     elif current_app == '10': from apps.astro_quest import render_app; render_app()
 except ImportError as e:
-    st.warning(f"⚠️ Aplicacion en construccion")
+    st.warning("⚠️ Aplicación en construcción")
     st.info(f"Detalle: {e}")
 
-st.markdown('<div class="footer">🎓 PLATAFORMA EDUCATIVA IA | MEDELLIN, COLOMBIA | 2026</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">🎓 PLATAFORMA EDUCATIVA IA | MEDELLÍN, COLOMBIA | 2026</div>', unsafe_allow_html=True)
