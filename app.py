@@ -218,7 +218,7 @@ carrusel_html = (carrusel_html
 col_carrusel, col_metrics = st.columns([2.1, 1])
 
 with col_carrusel:
-    st.components.v1.html(carrusel_html, height=620)
+    st.iframe(carrusel_html, height=620)
 
 with col_metrics:
     st.markdown('<div class="metrics-panel">', unsafe_allow_html=True)
