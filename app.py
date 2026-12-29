@@ -190,21 +190,24 @@ carrusel_html = """
         padding: 0;
         font-family: 'Rajdhani', Arial, sans-serif; 
         overflow: hidden; 
+        box-sizing: border-box;
     }
+    
+    *, *::before, *::after { box-sizing: border-box; }
     
     .section-label { 
         color: #00ffff; 
         font-family: 'Orbitron', Arial, sans-serif; 
         letter-spacing: 3px;
         font-size: clamp(0.7rem, 1.5vw, 0.95rem); 
-        margin: 2px 0 1px; 
+        margin: 4px 0 2px; 
         text-shadow: 0 0 10px #00ffff; 
     }
     
     .track { 
         position: relative; 
         width: 100%; 
-        height: clamp(160px, 25vh, 220px);
+        height: 200px;
         perspective: 1400px; 
         perspective-origin: 50% 50%; 
     }
@@ -213,9 +216,9 @@ carrusel_html = """
         position: absolute; 
         top: 50%; 
         left: 50%; 
-        width: clamp(100px, 15vw, 150px); 
-        height: clamp(130px, 20vw, 180px);
-        margin: calc(clamp(130px, 20vw, 180px) / -2) 0 0 calc(clamp(100px, 15vw, 150px) / -2);
+        width: 130px; 
+        height: 165px;
+        margin: -82px 0 0 -65px;
         background: linear-gradient(135deg, rgba(0,255,255,0.14), rgba(0,100,255,0.14));
         border: 2px solid rgba(0,255,255,0.4); 
         border-radius: 14px;
@@ -267,7 +270,7 @@ carrusel_html = """
         color:#06121f; 
         border:none; 
         border-radius:8px; 
-        padding: clamp(4px, 0.8vw, 7px) clamp(10px, 1.5vw, 16px);
+        padding: 5px 12px;
         font-family:'Orbitron', Arial, sans-serif; 
         font-weight:700; 
         letter-spacing:2px;
@@ -296,15 +299,15 @@ carrusel_html = """
         justify-content:center; 
         align-items:center; 
         gap: clamp(12px, 2vw, 18px); 
-        margin:0 0 4px; 
+        margin:2px 0 4px; 
     }
     
     .nav-btn { 
         background:rgba(0,255,255,0.08); 
         border:2px solid #00ffff; 
         color:#00ffff;
-        width: clamp(30px, 5vw, 40px); 
-        height: clamp(30px, 5vw, 40px); 
+        width: clamp(30px, 5vw, 38px); 
+        height: clamp(30px, 5vw, 38px); 
         border-radius:50%; 
         font-size: clamp(0.9rem, 1.5vw, 1.1rem); 
         cursor:pointer;
@@ -343,31 +346,31 @@ carrusel_html = """
     }
     
     @media (min-width: 601px) and (max-width: 1024px) {
-        .track { height: 180px; }
-        .c-card { width: 120px; height: 150px; margin: -75px 0 0 -60px; }
+        .track { height: 170px; }
+        .c-card { width: 115px; height: 145px; margin: -72px 0 0 -57px; }
     }
     
     @media (min-width: 1025px) and (max-width: 1919px) {
         .track { height: 200px; }
-        .c-card { width: 140px; height: 170px; margin: -85px 0 0 -70px; }
+        .c-card { width: 130px; height: 165px; margin: -82px 0 0 -65px; }
     }
     
     @media (min-width: 1920px) {
-        .track { height: 240px; }
-        .c-card { width: 160px; height: 200px; margin: -100px 0 0 -80px; }
+        .track { height: 230px; }
+        .c-card { width: 155px; height: 195px; margin: -97px 0 0 -77px; }
         .c-num { font-size: 2.5rem; }
     }
     
     @media (min-width: 2560px) {
-        .track { height: 300px; }
-        .c-card { width: 200px; height: 250px; margin: -125px 0 0 -100px; }
+        .track { height: 280px; }
+        .c-card { width: 190px; height: 240px; margin: -120px 0 0 -95px; }
         .c-num { font-size: 3rem; }
         .c-name { font-size: 1.1rem; }
     }
     
     @media (min-width: 3840px) {
-        .track { height: 400px; }
-        .c-card { width: 280px; height: 350px; margin: -175px 0 0 -140px; }
+        .track { height: 380px; }
+        .c-card { width: 260px; height: 330px; margin: -165px 0 0 -130px; }
         .c-num { font-size: 4rem; }
         .c-name { font-size: 1.4rem; }
         .c-open { font-size: 1rem; padding: 10px 20px; }
@@ -505,7 +508,8 @@ carrusel_html = (carrusel_html
 col_carrusel, col_metrics = st.columns([2.1, 1])
 
 with col_carrusel:
-    st.components.v1.html(carrusel_html, height=515, scrolling=False)
+    # Altura aumentada a 555px para que quepan ambos carruseles completos
+    st.components.v1.html(carrusel_html, height=555, scrolling=False)
 
 with col_metrics:
     st.markdown('<div class="metrics-panel">', unsafe_allow_html=True)
